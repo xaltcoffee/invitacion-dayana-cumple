@@ -1,0 +1,80 @@
+@import url('https://fonts.googleapis.com/css2?family=Bungee&family=Outfit:wght@400;700;900&family=Pacifico&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --kpop-pink: #ff00ff;
+  --kpop-purple: #a020f0;
+  --kpop-turquoise: #00ced1;
+  --kpop-gold: #ffd700;
+  --primary-blue: #00ced1;
+  --primary-pink: #ff00ff;
+  --primary-yellow: #ffd700;
+}
+
+html, body {
+  background: #05010d !important;
+  color: white;
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+body {
+  background-attachment: fixed;
+  font-family: 'Outfit', sans-serif;
+}
+
+.font-bungee { font-family: 'Bungee', cursive; }
+.font-pacifico { font-family: 'Pacifico', cursive; }
+
+.glass {
+  background: rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(15px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+}
+
+.neon-glow-pink {
+  color: white;
+  text-shadow: 0 0 10px var(--kpop-pink), 0 0 20px var(--kpop-pink), 0 0 40px var(--kpop-pink);
+  animation: glow 1.5s ease-in-out infinite alternate;
+}
+
+.neon-glow-gold {
+  color: white;
+  text-shadow: 0 0 10px var(--kpop-gold), 0 0 20px var(--kpop-gold);
+}
+
+.neon-glow-blue {
+  color: white;
+  text-shadow: 0 0 10px var(--kpop-turquoise), 0 0 20px var(--kpop-turquoise);
+}
+
+@keyframes glow {
+  from { text-shadow: 0 0 10px var(--kpop-pink), 0 0 20px var(--kpop-pink); }
+  to { text-shadow: 0 0 15px var(--kpop-pink), 0 0 30px var(--kpop-pink), 0 0 50px var(--kpop-pink); }
+}
+
+.magic-photo-frame {
+  position: relative;
+  border: 6px solid transparent;
+  background: linear-gradient(white, white) padding-box,
+              linear-gradient(45deg, var(--kpop-pink), var(--kpop-purple), var(--kpop-turquoise), var(--kpop-gold)) border-box;
+  border-radius: 2rem;
+  box-shadow: 0 0 40px rgba(255, 0, 255, 0.5);
+}
+
+/* Hide scrollbar for a cleaner experience */
+::-webkit-scrollbar {
+  display: none;
+}
+
+body {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

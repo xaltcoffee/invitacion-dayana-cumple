@@ -1,0 +1,136 @@
+'use client';
+
+import dynamic from 'next/dynamic';
+import { useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { useStore } from '../store/useStore';
+import { PremiumButton } from '../components/ui/PremiumButton';
+import { CountdownTimer } from '../components/ui/CountdownTimer';
+import { InvitationCard } from '../components/ui/InvitationCard';
+import FlappyBird from '../components/Game/FlappyBird';
+import CinematicIntro from '../components/Experience/IntroOverlay';
+
+// Dynamically import the Three.js experience to avoid SSR issues
+const Experience = dynamic(() => import('../components/Experience/Experience'), {
+  ssr: false,
+  loading: () => <div className="h-screen w-full flex items-center justify-center bg-black text-white">Cargando Experiencia...</div>
+});
+
+function BlowButton() {
+  const setCandlesBlown = useStore(state => state.setCandlesBlown);
+  return (
+    <PremiumButton
+      text="Soplar Velas 💨"
+      onClick={() => setCandlesBlown(true)}
+    />
+  );
+}
+
+function RSVPButton() {
+  const { setRsvpConfirmed } = useStore();
+  return (
+    <PremiumButton
+      variant="white"
+      text="CONFIRMAR ASISTENCIA 🚀"
+      onClick={() => {
+        setRsvpConfirmed(true);
+        const audio = new Audio('/sfx/score.wav');
+        audio.play();
+      }}
+      className="px-12 py-6 text-xl font-black"
+    />
+  );
+}
+
+export default function Page() {
+  const { experienceState, setExperienceState } = useStore();
+
+  return (
+    <main className="relative w-full bg-black">
+      {/* Fixed 3D Canvas that stays in place while the user scrolls */}
+      <div className="fixed top-0 left-0 w-full h-screen z-0">
+        <Experience />
+      </div>
+
+      {/* Cinematic Video Intro - Highest Priority */}
+      {experienceState === 'INTRO' && (
+        <CinematicIntro />
+      )}
+
+      {/* Scrollable content area - Only active when state is JOURNEY */}
+      <div className={`relative z-10 w-full transition-opacity duration-1000 ${experienceState === 'INTRO' ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
+
+        {/* Scene 1: Welcome */}
+        <section id="welcome-section" className="h-screen w-full flex flex-col items-center justify-center text-center p-4">
+          <h1 className="text-5xl md:text-7xl font-bold neon-glow-purple italic">
+            ✨ Algo especial te está esperando...
+          </h1>
+          <div className="mt-10 animate-bounce text-white/50">
+            Scroll para descubrir ↓
+          </div>
+        </section>
+
+        {/* Scene 2: Cake Reveal */}
+        <section id="cake-section" className="h-screen w-full flex flex-col items-center justify-center text-center p-4">
+          <h2 className="text-4xl md:text-6xl font-bold neon-glow-gold">
+            🎂 Es hora de celebrar
+          </h2>
+        </section>
+
+        {/* Scene 3: Blow Candles */}
+        <section id="candles-section" className="h-screen w-full flex flex-col items-center justify-center text-center p-4">
+          <div className="glass p-8 rounded-3xl max-w-md w-full">
+            <h3 className="text-2xl font-semibold mb-6">¿Ayudas a soplar las velas?</h3>
+            <BlowButton />
+          </div>
+        </section>
+
+        {/* Scene 4: Memory Wall */}
+        <section id="memory-section" className="h-screen w-full flex flex-col items-center justify-center text-center p-4">
+          <h3 className="text-3xl font-light italic text-white/80">
+            Momentos inolvidables...
+          </h3>
+          <p className="mt-4 text-white/50">Desliza para ver los recuerdos</p>
+        </section>
+
+        {/* Scene 5: Countdown */}
+        <section id="countdown-section" className="h-screen w-full flex flex-col items-center justify-center text-center p-4">
+          <div className="text-2xl uppercase tracking-widest mb-4 text-pink-400">Faltan</div>
+          <div className="mb-8">
+            <CountdownTimer targetDate="2026-12-31T23:59:59" />
+          </div>
+          <p className="text-xl italic opacity-80">
+            "Cada segundo nos acerca a la fiesta"
+          </p>
+        </section>
+
+        {/* Scene 6: Invitation Reveal */}
+        <section id="invitation-section" className="h-screen w-full flex flex-col items-center justify-center text-center p-4">
+          <InvitationCard />
+        </section>
+
+        {/* Scene 7: RSVP */}
+        <section id="rsvp-section" className="h-screen w-full flex flex-col items-center justify-center text-center p-4">
+          <RSVPButton />
+          {useStore.getState().rsvpConfirmed && (
+            <motion.div
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="mt-6 text-2xl font-bold text-white neon-glow-gold"
+            >
+              🎉 ¡Gracias por confirmar!
+            </motion.div>
+          )}
+        </section>
+
+        {/* Final Scene: Game */}
+        <section className="min-h-screen w-full flex flex-col items-center justify-center p-4 bg-gradient-to-b from-transparent to-purple-900/30">
+          <h2 className="text-3xl font-bold mb-8 italic">¡A divertirnos un poco! 🐦</h2>
+          <div className="relative w-full max-w-[400px] aspect-[276/414] glass rounded-3xl overflow-hidden border-4 border-white/20">
+             <FlappyBird />
+          </div>
+        </section>
+      </div>
+    </main>
+  );
+}
