@@ -15,6 +15,7 @@ export default function FlappyBird() {
     const RAD = Math.PI / 180;
     let frames = 0;
     let dx = 2;
+    let lastTime = performance.now();
 
     const state = {
       curr: 0,
@@ -32,6 +33,13 @@ export default function FlappyBird() {
       played: false,
     };
 
+    const safePlay = (audio: HTMLAudioElement) => {
+      audio.currentTime = 0; // Reset audio to start
+      audio.play().catch((e) => {
+        console.log("Audio playback blocked by browser until user interaction.");
+      });
+    };
+
     const gnd = {
       sprite: new Image(),
       x: 0,
@@ -40,9 +48,10 @@ export default function FlappyBird() {
         this.y = scrn.height - this.sprite.height;
         sctx.drawImage(this.sprite, this.x, this.y);
       },
-      update: function () {
+      update: function (dt) {
         if (state.curr !== state.Play) return;
-        this.x -= dx;
+        const frameMultiplier = dt * 60;
+        this.x -= dx * frameMultiplier;
         this.x = this.x % (this.sprite.width / 2);
       },
     };
@@ -80,16 +89,18 @@ export default function FlappyBird() {
           );
         }
       },
-      update: function () {
+      update: function (dt) {
         if (state.curr !== state.Play) return;
+        // Use frames for spawn timing, but distance movement is time-based
         if (frames % 100 === 0) {
           this.pipes.push({
             x: scrn.width,
             y: -210 * Math.min(Math.random() + 1, 1.8),
           });
         }
+        const frameMultiplier = dt * 60;
         this.pipes.forEach((p) => {
-          p.x -= dx;
+          p.x -= dx * frameMultiplier;
         });
 
         if (this.pipes.length && this.pipes[0].x < -this.top.sprite.width) {
@@ -122,8 +133,9 @@ export default function FlappyBird() {
         sctx.drawImage(this.animations[this.frame].sprite, -w / 2, -h / 2);
         sctx.restore();
       },
-      update: function () {
+      update: function (dt) {
         const r = this.animations[0].sprite.width / 2;
+        const frameMultiplier = dt * 60; // Normalizes physics to 60fps
         switch (state.curr) {
           case state.getReady:
             this.rotation = 0;
@@ -132,9 +144,9 @@ export default function FlappyBird() {
             break;
           case state.Play:
             this.frame += frames % 5 === 0 ? 1 : 0;
-            this.y += this.speed;
+            this.y += this.speed * frameMultiplier;
             this.setRotation();
-            this.speed += this.gravity;
+            this.speed += this.gravity * frameMultiplier;
             if (this.y + r >= gnd.y || this.collisioned()) {
               state.curr = state.gameOver;
             }
@@ -142,15 +154,15 @@ export default function FlappyBird() {
           case state.gameOver:
             this.frame = 1;
             if (this.y + r < gnd.y) {
-              this.y += this.speed;
+              this.y += this.speed * frameMultiplier;
               this.setRotation();
-              this.speed += this.gravity * 2;
+              this.speed += (this.gravity * 2) * frameMultiplier;
             } else {
               this.speed = 0;
               this.y = gnd.y - r;
               this.rotation = 90;
               if (!SFX.played) {
-                SFX.die.play();
+                safePlay(SFX.die);
                 SFX.played = true;
               }
             }
@@ -160,7 +172,7 @@ export default function FlappyBird() {
       },
       flap: function () {
         if (this.y > 0) {
-          SFX.flap.play();
+          safePlay(SFX.flap);
           this.speed = -this.thrust;
         }
       },
@@ -183,12 +195,12 @@ export default function FlappyBird() {
         if (this.x + r >= x) {
           if (this.x + r < x + w) {
             if (this.y - r <= roof || this.y + r >= floor) {
-              SFX.hit.play();
+              safePlay(SFX.hit);
               return true;
             }
           } else if (pipe.moved) {
             UI.score.curr++;
-            SFX.score.play();
+            safePlay(SFX.score);
             pipe.moved = false;
           }
         }
@@ -275,17 +287,24 @@ export default function FlappyBird() {
     bird.animations[2].sprite.src = '/game/img/bird/b2.png';
     bird.animations[3].sprite.src = '/game/img/bird/b0.png';
 
-    function gameLoop() {
-      update();
+    function gameLoop(time) {
+      const now = time || performance.now();
+      const dt = (now - lastTime) / 1000;
+      lastTime = now;
+
+      // Cap dt to avoid huge jumps after tab switching or lag spikes
+      const cappedDt = Math.min(dt, 0.1);
+
+      update(cappedDt);
       draw();
       frames++;
       requestAnimationFrame(gameLoop);
     }
 
-    function update() {
-      bird.update();
-      gnd.update();
-      pipe.update();
+    function update(dt) {
+      bird.update(dt);
+      gnd.update(dt);
+      pipe.update(dt);
       UI.update();
     }
 
@@ -307,7 +326,7 @@ export default function FlappyBird() {
       switch (state.curr) {
         case state.getReady:
           state.curr = state.Play;
-          SFX.start.play();
+          safePlay(SFX.start);
           break;
         case state.Play:
           bird.flap();
