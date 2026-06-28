@@ -323,7 +323,7 @@ export default function FlappyBird() {
       }
     };
 
-    scrn.addEventListener('click', handleInput);
+    scrn.addEventListener('pointerdown', handleInput);
     window.addEventListener('keydown', (e) => {
       if (e.keyCode === 32 || e.keyCode === 87 || e.keyCode === 38) {
         handleInput();
@@ -333,9 +333,9 @@ export default function FlappyBird() {
     requestAnimationFrame(gameLoop);
 
     return () => {
-      scrn.removeEventListener('click', handleInput);
+      scrn.removeEventListener('pointerdown', handleInput);
     };
   }, []);
 
-  return <canvas ref={canvasRef} width="276" height="414" className="w-full h-full object-contain" />;
+  return <canvas ref={canvasRef} width="276" height="414" className="w-full h-full object-contain" style={{ touchAction: 'none' }} />;
 }
